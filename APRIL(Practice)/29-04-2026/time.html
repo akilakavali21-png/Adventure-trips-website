@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Smart Greeting App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI';
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#fff;
+    overflow:hidden;
+    transition:0.6s;
+}
+
+/* Animated gradient overlay */
+body::before{
+    content:"";
+    position:absolute;
+    width:200%;
+    height:200%;
+    background:linear-gradient(45deg,#ff7e5f,#feb47b,#00c6ff,#0072ff);
+    animation:moveBg 12s linear infinite;
+    opacity:0.2;
+}
+
+@keyframes moveBg{
+    0%{transform:translate(0,0);}
+    50%{transform:translate(-25%,-25%);}
+    100%{transform:translate(0,0);}
+}
+
+/* Backgrounds */
+.morning{background:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee') center/cover;}
+.afternoon{background:url('https://images.unsplash.com/photo-1502082553048-f009c37129b9') center/cover;}
+.evening{background:url('https://images.unsplash.com/photo-1499346030926-9a72daac6c63') center/cover;}
+
+/* Glass Card */
+.container{
+    width:420px;
+    padding:25px;
+    border-radius:20px;
+    backdrop-filter:blur(20px);
+    background:rgba(0,0,0,0.4);
+    text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,0.6);
+    animation:fadeIn 1s ease;
+    z-index:1;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(30px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+#location,#weather,#date{
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+#clock{
+    font-size:22px;
+    margin:10px 0;
+}
+
+#greeting{
+    font-size:30px;
+    font-weight:bold;
+    margin:10px 0;
+    animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from{text-shadow:0 0 10px #fff;}
+    to{text-shadow:0 0 25px #00c6ff;}
+}
+
+.slider{
+    width:100%;
+    margin:15px 0;
+}
+
+/* Buttons */
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(45deg,#ff7e5f,#feb47b);
+    color:#fff;
+    cursor:pointer;
+    margin:5px;
+}
+
+/* Theme button */
+.toggle{
+    background:#00c6ff;
+}
+
+/* Scroll text */
+#scrollText{
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div id="location">Loading location...</div>
+    <div id="weather">Weather: --</div>
+    <div id="date"></div>
+    <div id="clock"></div>
+
+    <div id="greeting">Hello 👋</div>
+
+    <input type="range" min="0" max="23" id="slider" class="slider">
+
+    <div id="scrollText">Scroll to change time</div>
+
+    <button onclick="speakGreeting()">Speak 🎤</button>
+    <button onclick="toggleMusic()">Play / Pause 🎵</button>
+    <button class="toggle" onclick="toggleTheme()">Theme 🎨</button>
+</div>
+
+<audio id="music" loop></audio>
+
+<script>
+
+// Greeting
+function getGreeting(h){
+    if(h<12) return "Good Morning 🌅";
+    else if(h<17) return "Good Afternoon ☀️";
+    else return "Good Evening 🌙";
+}
+
+// Music tracks (pleasant)
+const tracks = {
+    morning:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    afternoon:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
+    evening:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+};
+
+let music=document.getElementById("music");
+let isPlaying=false;
+
+// Environment
+function setEnv(h){
+    document.body.className="";
+
+    if(h<12){
+        document.body.classList.add("morning");
+        music.src=tracks.morning;
+    }
+    else if(h<17){
+        document.body.classList.add("afternoon");
+        music.src=tracks.afternoon;
+    }
+    else{
+        document.body.classList.add("evening");
+        music.src=tracks.evening;
+    }
+
+    music.volume=0.3; // soft volume
+}
+
+// Slider
+let slider=document.getElementById("slider");
+
+slider.addEventListener("input",()=>{
+    let h=slider.value;
+    let g=getGreeting(h);
+
+    document.getElementById("greeting").innerText=g;
+    document.getElementById("scrollText").innerText=g;
+
+    setEnv(h);
+});
+
+// Voice
+function speakGreeting(){
+    let g=getGreeting(slider.value);
+    let speech=new SpeechSynthesisUtterance(g);
+    speechSynthesis.speak(speech);
+}
+
+// Music toggle
+function toggleMusic(){
+    if(isPlaying){
+        music.pause();
+        isPlaying=false;
+    }else{
+        music.play();
+        isPlaying=true;
+    }
+}
+
+// Clock
+setInterval(()=>{
+    let now=new Date();
+    document.getElementById("clock").innerText=now.toLocaleTimeString();
+},1000);
+
+// Date
+function setDate(){
+    let now=new Date();
+    document.getElementById("date").innerText=now.toDateString();
+}
+setDate();
+
+// Location + Weather
+navigator.geolocation.getCurrentPosition(async pos=>{
+    let lat=pos.coords.latitude;
+    let lon=pos.coords.longitude;
+
+    let res=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+    let data=await res.json();
+
+    document.getElementById("weather").innerText="Temp: "+data.current_weather.temperature+"°C";
+    document.getElementById("location").innerText="Your Location 🌍";
+});
+
+// Theme
+function toggleTheme(){
+    let c=document.querySelector(".container");
+    let light=c.style.background=="rgba(255,255,255,0.2)";
+    if(light){
+        c.style.background="rgba(0,0,0,0.4)";
+        localStorage.setItem("theme","dark");
+    }else{
+        c.style.background="rgba(255,255,255,0.2)";
+        localStorage.setItem("theme","light");
+    }
+}
+
+// Load
+window.onload=()=>{
+    let h=new Date().getHours();
+    slider.value=h;
+
+    let g=getGreeting(h);
+    document.getElementById("greeting").innerText=g;
+    document.getElementById("scrollText").innerText=g;
+
+    setEnv(h);
+
+    let saved=localStorage.getItem("theme");
+    if(saved=="light"){
+        document.querySelector(".container").style.background="rgba(255,255,255,0.2)";
+    }
+}
+
+</script>
+
+</body>
+</html>

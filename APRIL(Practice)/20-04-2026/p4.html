@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Dashboard</title>
+<style>
+
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+/* Background */
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+/* Glass container */
+.container{
+    width:420px;
+    padding:35px;
+    border-radius:20px;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.3);
+    color:white;
+    text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,0.3);
+}
+
+/* Heading */
+h1{
+    margin-bottom:20px;
+    font-size:28px;
+}
+
+/* Input */
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    margin-bottom:15px;
+    outline:none;
+}
+
+/* Buttons group */
+.btn-group{
+    display:flex;
+    gap:10px;
+}
+
+.btn-group button{
+   flex:1 ;
+}
+
+/* Buttons */
+button{
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#ffffff;
+    color:#333;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    background:#ddd;
+}
+
+/* Time box */
+.time-box{
+    margin:20px 0;
+}
+
+#time{
+    margin-bottom:10px;
+}
+
+/* Counter */
+.counter{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:15px;
+    margin:20px 0;
+    font-size:22px;
+}
+
+.counter button{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+}
+
+/* Bottom buttons */
+.bottom-btns{
+    display:flex;
+    gap:10px;
+}
+
+/* Dark Mode */
+.dark{
+    background:black;
+}
+
+.dark .container{
+    background:rgba(0,0,0,0.6);
+}
+</style>
+</head>
+
+<body id="body">
+
+<div class="container">
+
+    <h1 id="heading">Interactive Dashboard</h1>
+
+    <input type="text" id="inputText" placeholder="Type heading...">
+
+    <div class="btn-group">
+        <button onclick="setHeading()">Update</button>
+        <button onclick="changeColor()">Color</button>
+    </div>
+
+    <div class="time-box">
+        <p id="time">Date & Time: --</p>
+        <button onclick="showTime()">Start Time</button>
+    </div>
+
+    <div class="counter">
+        <button onclick="decrease()">−</button>
+        <span id="count">0</span>
+        <button onclick="increase()">+</button>
+    </div>
+
+    <div class="bottom-btns">
+        <button onclick="toggleDark()">🌙 Mode</button>
+        <button onclick="resetAll()">Reset</button>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+<script>
+
+    const heading = document.getElementById("heading");
+const inputText = document.getElementById("inputText");
+const body = document.getElementById("body");
+const timeDisplay = document.getElementById("time");
+const countDisplay = document.getElementById("count");
+
+let count = 0;
+let timer;
+
+// Heading
+function setHeading(){
+    heading.innerText = inputText.value || "Interactive Dashboard";
+    heading.style.color = `hsl(${Math.random()*360},100%,70%)`;
+}
+
+// Background color
+function changeColor(){
+    body.style.background = `linear-gradient(135deg,
+        hsl(${Math.random()*360},70%,60%),
+        hsl(${Math.random()*360},70%,40%))`;
+}
+
+// Time
+function showTime(){
+    if(timer) return;
+
+    timer = setInterval(()=>{
+        let now = new Date();
+        timeDisplay.innerText =
+        `Date & Time: ${now.toLocaleDateString()} | ${now.toLocaleTimeString()}`;
+    },1000);
+}
+
+// Counter
+function increase(){
+    count++;
+    update();
+}
+
+function decrease(){
+    count--;
+    update();
+}
+
+function update(){
+    countDisplay.innerText = count;
+
+    if(count>0) countDisplay.style.color="lightgreen";
+    else if(count<0) countDisplay.style.color="red";
+    else countDisplay.style.color="white";
+}
+
+// Dark mode
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+
+// Reset
+function resetAll(){
+    body.style.background="linear-gradient(135deg,#667eea,#764ba2)";
+    heading.innerText="Interactive Dashboard";
+    heading.style.color="white";
+
+    count=0;
+    update();
+
+    clearInterval(timer);
+    timer=null;
+
+    timeDisplay.innerText="Date & Time: --";
+}
+</script>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Color UI</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(to right,#667eea,#764ba2);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:#fff;
+    padding:25px;
+    border-radius:15px;
+    width:500px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* TITLE */
+h3{
+    margin-bottom:15px;
+}
+
+/* BOXES */
+.boxes{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.box{
+    width:200px;
+    height:150px;
+    border:2px solid #333;
+    border-radius:10px;
+    background:#eee;
+    transition:0.3s;
+}
+
+/* BUTTON GROUP */
+.btn-group{
+    margin-top:10px;
+}
+
+/* BUTTON COMMON */
+button{
+    margin:5px;
+    padding:8px 14px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* COLORS - BOX 1 */
+.red{background:red;color:#fff;}
+.green{background:green;color:#fff;}
+.blue{background:blue;color:#fff;}
+
+/* COLORS - BOX 2 */
+.orange{background:orange;color:#fff;}
+.purple{background:purple;color:#fff;}
+.pink{background:pink;color:#fff;}
+
+/* RESET BUTTON */
+.reset{
+    background:black;
+    color:#fff;
+    margin-top:15px;
+}
+
+/* PROGRESS BAR */
+.progress-container{
+    margin-top:25px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:25px;
+    width:0%;
+    background:#4CAF50;
+    color:#fff;
+    text-align:center;
+    line-height:25px;
+    transition:0.5s;
+    font-size:14px;
+}
+
+/* PERCENT BUTTONS */
+.percent-btns{
+    margin-top:10px;
+}
+
+.percent-btns button{
+    background:#eee;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h3>🎨 Advanced Color Boxes UI</h3>
+
+<div class="boxes">
+
+    <!-- BOX 1 -->
+    <div>
+        <div class="box" id="box1"></div>
+        <div class="btn-group">
+            <button class="red" onclick="setColor('box1','red')">Red</button>
+            <button class="green" onclick="setColor('box1','green')">Green</button>
+            <button class="blue" onclick="setColor('box1','blue')">Blue</button>
+        </div>
+    </div>
+
+    <!-- BOX 2 -->
+    <div>
+        <div class="box" id="box2"></div>
+        <div class="btn-group">
+            <button class="orange" onclick="setColor('box2','orange')">Orange</button>
+            <button class="purple" onclick="setColor('box2','purple')">Purple</button>
+            <button class="pink" onclick="setColor('box2','pink')">Pink</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- RESET -->
+<button class="reset" onclick="resetAll()">Reset</button>
+
+<!-- PROGRESS BAR -->
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar">0%</div>
+</div>
+
+<!-- PERCENT BUTTONS -->
+<div class="percent-btns">
+    <button onclick="setProgress(10)">10%</button>
+    <button onclick="setProgress(30)">30%</button>
+    <button onclick="setProgress(50)">50%</button>
+    <button onclick="setProgress(75)">75%</button>
+    <button onclick="setProgress(100)">100%</button>
+</div>
+
+</div>
+
+<script>
+
+/* STORE CURRENT COLOR */
+let currentColor = "#4CAF50";
+
+/* SET COLOR FUNCTION */
+function setColor(boxId, color){
+    let box = document.getElementById(boxId);
+    box.style.background = color;
+
+    // store selected color
+    currentColor = color;
+}
+
+/* RESET FUNCTION */
+function resetAll(){
+    document.getElementById("box1").style.background = "#eee";
+    document.getElementById("box2").style.background = "#eee";
+
+    let bar = document.getElementById("progressBar");
+    bar.style.width = "0%";
+    bar.innerText = "0%";
+    bar.style.background = "#4CAF50";
+
+    currentColor = "#4CAF50";
+}
+
+/* PROGRESS FUNCTION */
+function setProgress(value){
+    let bar = document.getElementById("progressBar");
+
+    bar.style.width = value + "%";
+    bar.innerText = value + "%";
+
+    // apply last selected color
+    bar.style.background = currentColor;
+}
+
+</script>
+
+</body>
+</html>

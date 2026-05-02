@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Adventure Trips</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h2>Adventure</h2>
+  <nav>
+    <a href="index.html" class="active">Home</a>
+    <a href="trips.html">Trips</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<div class="slider">
+  <img id="slide" src="https://picsum.photos/1200?1">
+</div>
+
+<section class="hero fade">
+  <h1>Explore The World</h1>
+  <p>Adventure Starts Here</p>
+  <button onclick="goTrips()">Start Journey</button>
+</section>
+
+<section class="features fade">
+
+  <div class="card" onclick="showCategory('trekking')">
+    🏔 Trekking
+  </div>
+
+  <div class="card" onclick="showCategory('surfing')">
+    🏄 Surfing
+  </div>
+
+  <div class="card" onclick="showCategory('camping')">
+    🏕 Camping
+  </div>
+
+</section>
+
+<!-- CATEGORY CONTENT -->
+<section id="categoryContent" class="category-content"></section>
+
+<footer>© 2026 Adventure Trips</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>

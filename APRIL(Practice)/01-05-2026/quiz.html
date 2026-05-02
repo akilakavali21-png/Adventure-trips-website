@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Portal - High Visibility</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2f3; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        .hidden { display: none; }
+        
+        /* Inputs & Buttons */
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; color: #000; font-weight: bold; }
+        .main-btn { width: 100%; padding: 14px; margin-top: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: #3498db; color: white; font-size: 16px; }
+        
+        /* Quiz Header */
+        .quiz-header { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: 900; color: #000; font-size: 16px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        #timer { color: #e74c3c; }
+
+        /* Question & Options */
+        #question-text { color: #000; font-size: 20px; margin-bottom: 20px; }
+        .option { 
+            display: block; 
+            width: 100%; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border: 2px solid #333; 
+            border-radius: 8px; 
+            text-align: left; 
+            background: #fff; 
+            cursor: pointer; 
+            font-size: 17px; 
+            color: #000; /* Force black text */
+            font-weight: bold; 
+        }
+
+        /* Answer Feedback - Text stays BLACK */
+        .correct { background-color: #2ecc71 !important; border-color: #27ae60 !important; color: #000 !important; }
+        .wrong { background-color: #ff7675 !important; border-color: #d63031 !important; color: #000 !important; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+
+        /* Popup */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 100; }
+        .popup { background: white; padding: 40px; border-radius: 20px; text-align: center; border: 5px solid #2ecc71; }
+        .popup h1, .popup p, .popup h2 { color: #000; }
+    </style>
+</head>
+<body>
+
+    <!-- Registration -->
+    <div id="reg-screen" class="container">
+        <h2 style="color: #000;">Register Account</h2>
+        <input type="text" id="reg-user" placeholder="Create Username">
+        <input type="password" id="reg-pass" placeholder="Create Password">
+        <button class="main-btn" onclick="register()">Register Now</button>
+    </div>
+
+    <!-- Login -->
+    <div id="login-screen" class="container hidden">
+        <h2 style="color: #000;">Exam Login</h2>
+        <input type="text" id="login-user" placeholder="Username">
+        <input type="password" id="login-pass" placeholder="Password">
+        <button class="main-btn" style="background: #2ecc71;" onclick="login()">Login & Start</button>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quiz-screen" class="container hidden">
+        <div class="quiz-header">
+            <span id="set-num">SET #0</span>
+            <span id="timer">60s</span>
+            <span id="progress">1/10</span>
+        </div>
+        <h3 id="question-text">Question Loading...</h3>
+        <div id="options-container"></div>
+        <button id="next-btn" class="main-btn hidden" onclick="loadNext()">Continue to Next Question</button>
+    </div>
+
+    <!-- Result Popup -->
+    <div id="result-overlay" class="overlay">
+        <div class="popup">
+            <h1>CONGRATULATIONS!</h1>
+            <p id="user-display" style="font-size: 18px; font-weight: bold;"></p>
+            <h2 id="final-score" style="font-size: 30px;"></h2>
+            <button class="main-btn" onclick="location.reload()">Exit Exam</button>
+        </div>
+    </div>
+
+    <script>
+        const allSets = [
+            [
+                { q: "Capital of Japan?", a: ["Seoul", "Beijing", "Tokyo", "Bangkok"], c: 2 },
+                { q: "Red Planet?", a: ["Venus", "Mars", "Jupiter", "Saturn"], c: 1 },
+                { q: "Largest Ocean?", a: ["Atlantic", "Indian", "Arctic", "Pacific"], c: 3 },
+                { q: "Who wrote Romeo & Juliet?", a: ["Dickens", "Shakespeare", "Twain", "Hemingway"], c: 1 },
+                { q: "How many continents?", a: ["5", "6", "7", "8"], c: 2 },
+                { q: "Symbol for Water?", a: ["CO2", "H2O", "O2", "NaCl"], c: 1 },
+                { q: "King of Jungle?", a: ["Tiger", "Elephant", "Lion", "Bear"], c: 2 },
+                { q: "Tallest Mountain?", a: ["K2", "Everest", "Lhotse", "Makalu"], c: 1 },
+                { q: "Gas we breathe in?", a: ["Nitrogen", "Oxygen", "Carbon", "Hydrogen"], c: 1 },
+                { q: "End of WWII?", a: ["1918", "1940", "1945", "1950"], c: 2 }
+            ],
+            [
+                { q: "What is CPU?", a: ["Central Process Unit", "Central Processing Unit", "Computer Power Unit", "Core Processing Unit"], c: 1 },
+                { q: "Microsoft founder?", a: ["Steve Jobs", "Elon Musk", "Bill Gates", "Mark Zuckerberg"], c: 2 },
+                { q: "Glass ingredient?", a: ["Clay", "Sand", "Oil", "Wood"], c: 1 },
+                { q: "Who makes iPhone?", a: ["Samsung", "Google", "Apple", "Nokia"], c: 2 },
+                { q: "Boiling point of water?", a: ["90C", "100C", "110C", "120C"], c: 1 },
+                { q: "WWW stands for?", a: ["Wide World Web", "Web World Wide", "World Wide Web", "World Web Wide"], c: 2 },
+                { q: "Bits in a byte?", a: ["4", "8", "16", "32"], c: 1 },
+                { q: "Closest planet to Sun?", a: ["Earth", "Venus", "Mars", "Mercury"], c: 3 },
+                { q: "Cell Power House?", a: ["Nucleus", "Ribosome", "Mitochondria", "Cilia"], c: 2 },
+                { q: "Speed of light is?", a: ["Slow", "Instant", "Very Fast", "299,792,458 m/s"], c: 3 }
+            ],
+            [
+                { q: "12 x 12?", a: ["122", "144", "166", "188"], c: 1 },
+                { q: "Square root of 81?", a: ["7", "8", "9", "10"], c: 2 },
+                { q: "Hexagon sides?", a: ["5", "6", "7", "8"], c: 1 },
+                { q: "50% of 200?", a: ["50", "100", "150", "200"], c: 1 },
+                { q: "Prime after 7?", a: ["8", "9", "10", "11"], c: 3 },
+                { q: "Equal side triangle?", a: ["Scalene", "Isosceles", "Equilateral", "Right"], c: 2 },
+                { q: "15 x 3?", a: ["35", "45", "55", "65"], c: 1 },
+                { q: "Right angle degrees?", a: ["45", "90", "180", "360"], c: 1 },
+                { q: "1000 - 450?", a: ["450", "550", "650", "750"], c: 1 },
+                { q: "2 cubed (2^3)?", a: ["4", "6", "8", "10"], c: 2 }
+            ]
+        ];
+
+        let selectedSet = [];
+        let index = 0;
+        let score = 0;
+        let timer;
+        let time = 60;
+
+        function register() {
+            const u = document.getElementById('reg-user').value;
+            const p = document.getElementById('reg-pass').value;
+            if(!u || !p) return alert("Please fill in both fields.");
+            localStorage.setItem(u, p);
+            alert("Account created successfully!");
+            document.getElementById('reg-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function login() {
+            const u = document.getElementById('login-user').value;
+            const p = document.getElementById('login-pass').value;
+            if(localStorage.getItem(u) === p) {
+                sessionStorage.setItem('activeUser', u);
+                startQuiz();
+            } else alert("Invalid username or password!");
+        }
+
+        function startQuiz() {
+            const sNum = Math.floor(Math.random() * 3);
+            selectedSet = allSets[sNum];
+            document.getElementById('set-num').innerText = "SET #" + (sNum + 1);
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if(index >= 10) return finish();
+            
+            time = 60;
+            document.getElementById('next-btn').classList.add('hidden');
+            const q = selectedSet[index];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress').innerText = (index+1) + "/10";
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+
+            q.a.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'option';
+                b.innerText = opt;
+                b.onclick = () => checkAnswer(i, b);
+                container.appendChild(b);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            document.getElementById('timer').innerText = "60s";
+            timer = setInterval(() => {
+                time--;
+                document.getElementById('timer').innerText = time + "s";
+                if(time <= 0) {
+                    clearInterval(timer);
+                    showCorrectAnswerOnly();
+                    document.getElementById('next-btn').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        function checkAnswer(selectedIdx, buttonClicked) {
+            clearInterval(timer);
+            const correctIdx = selectedSet[index].c;
+            const options = document.querySelectorAll('.option');
+
+            if(selectedIdx === correctIdx) {
+                buttonClicked.classList.add('correct');
+                score++;
+            } else {
+                buttonClicked.classList.add('wrong');
+                options[correctIdx].classList.add('correct'); 
+            }
+
+            disableOptions();
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function showCorrectAnswerOnly() {
+            const correctIdx = selectedSet[index].c;
+            const options = document.querySelectorAll('.option');
+            options[correctIdx].classList.add('correct');
+            disableOptions();
+        }
+
+        function disableOptions() {
+            document.querySelectorAll('.option').forEach(opt => opt.classList.add('disabled'));
+        }
+
+        function loadNext() {
+            index++;
+            loadQuestion();
+        }
+
+        function finish() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-overlay').style.display = 'flex';
+            document.getElementById('user-display').innerText = "Exam Taker: " + sessionStorage.getItem('activeUser');
+            document.getElementById('final-score').innerText = score + " / 10";
+            
+            // Save result to local server simulation
+            localStorage.setItem('score_' + sessionStorage.getItem('activeUser'), score);
+        }
+    </script>
+</body>
+</html>

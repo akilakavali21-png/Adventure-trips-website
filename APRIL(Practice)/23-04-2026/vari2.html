@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Masterclass | Variables & Types</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --code-bg: #000000;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Top Navigation */
+        header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--accent); }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        nav a:hover { color: var(--accent); }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem;
+            background: linear-gradient(to bottom, #1e293b, #0f172a);
+        }
+
+        /* Content Grid */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); }
+
+        .card h2 { color: var(--accent); margin-top: 0; }
+
+        /* Code Snippets */
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            border-left: 4px solid var(--accent);
+        }
+
+        ul { padding-left: 1.2rem; color: var(--text-muted); }
+        li { margin-bottom: 0.5rem; }
+
+        .tag {
+            background: #0ea5e920;
+            color: var(--accent);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">JS.DOCS</div>
+        <nav>
+            <a href="#vars">Variables</a>
+            <a href="#types">Data Types</a>
+            <a href="#conv">Conversion</a>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <h1>JavaScript Fundamentals</h1>
+        <p style="color: var(--text-muted)">A clean guide to Variables, Scopes, and Types.</p>
+    </div>
+
+    <div class="container">
+        <div class="card" id="vars">
+            <span class="tag">BASICS</span>
+            <h2>Variables</h2>
+            <p>Containers for storing data values.</p>
+            <ul>
+                <li><strong>let:</strong> Block-scoped, changeable.</li>
+                <li><strong>const:</strong> Block-scoped, permanent.</li>
+                <li><strong>var:</strong> Function-scoped (legacy).</li>
+            </ul>
+            <pre>let age = 25;
+const name = "Alex";</pre>
+        </div>
+
+        <div class="card">
+            <span class="tag">SYNTAX</span>
+            <h2>Naming Rules</h2>
+            <ul>
+                <li>Use <code style="color: var(--accent)">camelCase</code></li>
+                <li>Cannot start with a number</li>
+                <li>Case-sensitive (a != A)</li>
+                <li>Starts with letter, $, or _</li>
+            </ul>
+        </div>
+
+        <div class="card" id="types">
+            <span class="tag">DATA</span>
+            <h2>Primitive Types</h2>
+            <p>The simplest data building blocks:</p>
+            <ul>
+                <li><strong>String:</strong> "Text"</li>
+                <li><strong>Number:</strong> 10, 3.14</li>
+                <li><strong>Boolean:</strong> true/false</li>
+                <li><strong>Null/Undefined:</strong> Empty values</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <span class="tag">DATA</span>
+            <h2>Non-Primitive</h2>
+            <p>Objects and Arrays can store multiple values.</p>
+            <pre>const user = {
+  id: 1,
+  admin: false
+};
+
+const list = [1, 2, 3];</pre>
+        </div>
+
+        <div class="card" id="conv">
+            <span class="tag">TOOLS</span>
+            <h2>Type Check</h2>
+            <p>Use the <code>typeof</code> operator to inspect a variable.</p>
+            <pre>typeof 42; // "number"
+typeof "hi"; // "string"</pre>
+        </div>
+
+        <div class="card">
+            <span class="tag">TOOLS</span>
+            <h2>Conversion</h2>
+            <p>Changing data from one type to another.</p>
+            <ul>
+                <li><strong>To Number:</strong> <code>Number("5")</code></li>
+                <li><strong>To String:</strong> <code>String(100)</code></li>
+            </ul>
+        </div>
+    </div>
+
+</body>
+</html>

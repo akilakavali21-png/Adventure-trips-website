@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dynamic Pricing Pro</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI';
+}
+
+/* 🌄 Background Image */
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee") no-repeat center/cover;
+    position:relative;
+}
+
+/* Dark overlay */
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+}
+
+/* Layout */
+.wrapper{
+    display:flex;
+    gap:20px;
+    z-index:1;
+}
+
+/* Main Card */
+.card{
+    width:350px;
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(20px);
+    color:#fff;
+    text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+
+/* Coupon Sidebar */
+.sidebar{
+    width:200px;
+    padding:20px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(20px);
+    color:#fff;
+}
+
+.sidebar h3{
+    margin-bottom:10px;
+}
+
+.coupon{
+    padding:10px;
+    margin:8px 0;
+    border-radius:10px;
+    background:rgba(255,255,255,0.2);
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.coupon:hover{
+    transform:scale(1.05);
+    background:#ff9800;
+}
+
+/* Inputs */
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    margin:10px 0;
+}
+
+/* Button */
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(45deg,#ff7e5f,#feb47b);
+    color:#fff;
+    cursor:pointer;
+}
+
+/* Result */
+.result{
+    margin-top:15px;
+    font-size:20px;
+}
+
+/* Popup */
+.popup{
+    position:fixed;
+    top:20px;
+    right:-300px;
+    padding:15px 20px;
+    border-radius:10px;
+    color:#fff;
+    transition:0.5s;
+}
+
+.success{background:#00c853;}
+.error{background:#ff1744;}
+
+.show{right:20px;}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- Coupon Sidebar -->
+    <div class="sidebar">
+        <h3>Coupons 🎫</h3>
+
+        <div class="coupon" onclick="applyCouponCode('SAVE10')">SAVE10 → 10%</div>
+        <div class="coupon" onclick="applyCouponCode('SAVE20')">SAVE20 → 20%</div>
+        <div class="coupon" onclick="applyCouponCode('MEGA30')">MEGA30 → 30%</div>
+        <div class="coupon" onclick="applyCouponCode('SUPER50')">SUPER50 → 50%</div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card">
+        <h2>Dynamic Pricing 💸</h2>
+
+        <input type="number" id="subtotal" value="50">
+        <input type="text" id="coupon">
+
+        <button onclick="applyCoupon()">Apply Coupon</button>
+
+        <div class="result" id="result">$0.00</div>
+        <div id="offerText"></div>
+    </div>
+
+</div>
+
+<!-- Popups -->
+<div id="successPopup" class="popup success">🎉 Coupon Applied!</div>
+<div id="errorPopup" class="popup error">❌ Invalid Coupon</div>
+
+<script>
+
+let subtotal=document.getElementById("subtotal");
+let couponInput=document.getElementById("coupon");
+
+let result=document.getElementById("result");
+let offerText=document.getElementById("offerText");
+
+// Sidebar click
+function applyCouponCode(code){
+    couponInput.value=code;
+}
+
+// Base discount
+function baseDiscount(total){
+    if(total>100) return 20;
+    else if(total>50) return 10;
+    else if(total>20) return 5;
+    return 0;
+}
+
+// Apply coupon
+function applyCoupon(){
+
+    let total=parseFloat(subtotal.value)||0;
+    let base=baseDiscount(total);
+
+    let code=couponInput.value.toUpperCase();
+    let extra=0;
+    let valid=true;
+
+    if(code==="SAVE10") extra=10;
+    else if(code==="SAVE20") extra=20;
+    else if(code==="MEGA30") extra=30;
+    else if(code==="SUPER50") extra=50;
+    else valid=false;
+
+    if(valid){
+        showPopup("successPopup");
+    }else{
+        showPopup("errorPopup");
+    }
+
+    let final= total - (total*(base+extra)/100);
+
+    result.innerText="$"+final.toFixed(2);
+    offerText.innerText=`Base: ${base}% + Coupon: ${extra}%`;
+}
+
+// Popup
+function showPopup(id){
+    let el=document.getElementById(id);
+    el.classList.add("show");
+    setTimeout(()=>el.classList.remove("show"),2000);
+}
+
+</script>
+
+</body>
+</html>

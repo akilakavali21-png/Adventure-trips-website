@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Location Pro</title>
+
+<style>
+
+/* Background */
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  transition: background 1s ease-in-out;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Dark overlay */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: -1;
+}
+
+/* Container */
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Glass card */
+.card {
+  background: rgba(255,255,255,0.15);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  margin-top: 15px;
+}
+
+/* Buttons */
+.btn {
+  padding: 12px 20px;
+  margin: 8px;
+  border: none;
+  border-radius: 25px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #fff;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.btn1 { background: #00c6ff; }
+.btn2 { background: #ff7e5f; }
+.btn3 { background: #28a745; }
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+/* Map */
+.map-frame {
+  width: 100%;
+  height: 320px;
+  border-radius: 12px;
+  border: none;
+  margin-top: 10px;
+}
+
+/* Fort */
+.fort img {
+  width: 100%;
+  max-width: 450px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>📍 Smart Location</h1>
+
+  <div class="card">
+    <button class="btn btn1" onclick="getLocation()">Get Location</button>
+    <button class="btn btn2" onclick="openMap()">Open Map</button>
+    <button class="btn btn3" onclick="showFort()">Gooty Fort</button>
+
+    <div id="coords">Latitude: -- | Longitude: --</div>
+    <div id="status"></div>
+
+    <iframe id="mapFrame" class="map-frame"></iframe>
+  </div>
+
+  <div class="card fort">
+    <h3>🏰 :contentReference[oaicite:0]{index=0}</h3>
+
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Gooty_Fort.jpg">
+
+    <p><b>Gooty Fort</b> is a famous historical place.</p>
+    <p>👉 Built in 7th century</p>
+    <p>👉 Vijayanagara rulers</p>
+    <p>👉 Hilltop structure</p>
+  </div>
+
+</div>
+
+<script>
+
+// 🌍 Background images (real locations)
+const backgrounds = [
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470", // mountains
+  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e", // beach
+  "https://images.unsplash.com/photo-1491553895911-0055eca6402d", // city
+  "https://images.unsplash.com/photo-1470770841072-f978cf4d019e", // forest
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"  // desert
+];
+
+let index = 0;
+
+// Change background automatically
+function changeBackground() {
+  document.body.style.backgroundImage = `url(${backgrounds[index]})`;
+  index = (index + 1) % backgrounds.length;
+}
+
+// Change every 5 seconds
+setInterval(changeBackground, 5000);
+
+// Initial load
+changeBackground();
+
+
+// 📍 Location Logic
+let lat = null;
+let lon = null;
+
+// Default map load
+window.onload = function() {
+  document.getElementById("mapFrame").src =
+    "https://maps.google.com/maps?q=Akhila Home&output=embed";
+};
+
+function getLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
+
+      document.getElementById("coords").innerText =
+        `Latitude: ${lat} | Longitude: ${lon}`;
+
+      document.getElementById("mapFrame").src =
+        `https://maps.google.com/maps?q=${lat},${lon}(Akhila Home)&z=15&output=embed`;
+
+      document.getElementById("status").innerText =
+        "Showing Akhila Home";
+    });
+  }
+}
+
+function openMap() {
+  if (lat && lon) {
+    window.open(`https://www.google.com/maps?q=${lat},${lon}(Akhila Home)`);
+  }
+}
+
+function showFort() {
+  document.getElementById("mapFrame").src =
+    "https://maps.google.com/maps?q=Gooty Fort&output=embed";
+}
+
+</script>
+
+</body>
+</html>

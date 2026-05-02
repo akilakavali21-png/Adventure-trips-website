@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Contact</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h2>Adventure</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="trips.html">Trips</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" class="active">Contact</a>
+  </nav>
+</header>
+
+<!-- CONTACT FORM -->
+<section class="contact">
+  <h1>Contact Us</h1>
+
+  <form onsubmit="validateForm(event)">
+    <input id="name" placeholder="Name">
+    <input id="email" placeholder="Email">
+    <button>Send</button>
+  </form>
+</section>
+
+<!-- ADVANCED LOCATIONS -->
+<section class="locations">
+  <h2>Explore Our Destinations</h2>
+
+  <div class="location-grid">
+
+    <!-- CARD 1 -->
+    <div class="location-card">
+      <img src="https://picsum.photos/400?1">
+      <h3>Himalayas</h3>
+      <p>Best trekking destination with snow mountains.</p>
+      <iframe src="https://maps.google.com/maps?q=himalayas&z=5&output=embed"></iframe>
+      <a href="https://www.google.com/maps?q=himalayas" target="_blank">Open Map</a>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="location-card">
+      <img src="https://picsum.photos/400?2">
+      <h3>Goa Beach</h3>
+      <p>Enjoy beaches, nightlife and water sports.</p>
+      <iframe src="https://maps.google.com/maps?q=goa&z=6&output=embed"></iframe>
+      <a href="https://www.google.com/maps?q=goa" target="_blank">Open Map</a>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="location-card">
+      <img src="https://picsum.photos/400?3">
+      <h3>Kerala</h3>
+      <p>Beautiful backwaters and green landscapes.</p>
+      <iframe src="https://maps.google.com/maps?q=kerala&z=6&output=embed"></iframe>
+      <a href="https://www.google.com/maps?q=kerala" target="_blank">Open Map</a>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="location-card">
+      <img src="https://picsum.photos/400?4">
+      <h3>Kashmir</h3>
+      <p>Heaven on earth with scenic beauty.</p>
+      <iframe src="https://maps.google.com/maps?q=kashmir&z=6&output=embed"></iframe>
+      <a href="https://www.google.com/maps?q=kashmir" target="_blank">Open Map</a>
+    </div>
+
+  </div>
+</section>
+
+<script src="js/script.js"></script>
+</body>
+</html>

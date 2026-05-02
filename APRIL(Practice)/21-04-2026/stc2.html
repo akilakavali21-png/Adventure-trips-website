@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Course Portal</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f5f7fa;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+/* Controls */
+.controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+select,input,button{
+    padding:8px;
+}
+
+/* Grid */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+}
+
+.full{
+    color:red;
+}
+
+.highlight{
+    background:yellow;
+}
+
+/* Modal */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:300px;
+}
+
+/* Form */
+.form{
+    margin-top:20px;
+    background:white;
+    padding:15px;
+    border-radius:10px;
+}
+
+.error{
+    color:red;
+    font-size:12px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Course Management Portal</h1>
+
+<div class="controls">
+    <input type="text" id="search" placeholder="Search...">
+
+    <select id="category">
+        <option value="all">All Departments</option>
+    </select>
+
+    <select id="sort">
+        <option value="">Sort Seats</option>
+        <option value="low">Low → High</option>
+        <option value="high">High → Low</option>
+    </select>
+
+    <label>
+        <input type="checkbox" id="availableOnly"> Available Only
+    </label>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Add Course -->
+<div class="form">
+<h3>Add Course</h3>
+
+<input id="title" placeholder="Title">
+<br><br>
+<input id="dept" placeholder="Department">
+<br><br>
+<input id="seats" type="number" placeholder="Seats">
+<br><br>
+
+<div class="error" id="errorMsg"></div>
+
+<button onclick="addCourse()">Add</button>
+</div>
+
+<script>
+
+let courses = JSON.parse(localStorage.getItem("courses")) || [
+ {id:1,title:"JavaScript",dept:"CS",seats:10},
+ {id:2,title:"Physics",dept:"Science",seats:0},
+ {id:3,title:"Economics",dept:"Business",seats:25},
+];
+
+const grid = document.getElementById("grid");
+
+function save(){
+    localStorage.setItem("courses",JSON.stringify(courses));
+}
+
+function render(){
+    grid.innerHTML="";
+    
+    let data = [...courses];
+
+    const search = document.getElementById("search").value.toLowerCase();
+    const cat = document.getElementById("category").value;
+    const sort = document.getElementById("sort").value;
+    const available = document.getElementById("availableOnly").checked;
+
+    // Filter
+    data = data.filter(c =>
+        c.title.toLowerCase().includes(search)
+    );
+
+    if(cat !== "all"){
+        data = data.filter(c => c.dept === cat);
+    }
+
+    if(available){
+        data = data.filter(c => c.seats > 0);
+    }
+
+    // Sort
+    if(sort === "low"){
+        data.sort((a,b)=>a.seats-b.seats);
+    }
+    if(sort === "high"){
+        data.sort((a,b)=>b.seats-a.seats);
+    }
+
+    data.forEach(c=>{
+        const div = document.createElement("div");
+        div.className="card";
+
+        let title = c.title;
+
+        if(search){
+            title = title.replace(
+                new RegExp(search,"gi"),
+                match => `<span class="highlight">${match}</span>`
+            );
+        }
+
+        div.innerHTML=`
+        <h3 onclick="details(${c.id})">${title}</h3>
+        <p>${c.dept}</p>
+        <p class="${c.seats==0?'full':''}">
+            ${c.seats==0?'FULL':c.seats+' seats'}
+        </p>
+        <button ${c.seats==0?'disabled':''} onclick="enroll(${c.id})">
+            Enroll
+        </button>
+        `;
+        grid.appendChild(div);
+    });
+
+    loadCategories();
+}
+
+function enroll(id){
+    const c = courses.find(x=>x.id==id);
+    if(c.seats>0){
+        c.seats--;
+        save();
+        render();
+    }
+}
+
+function details(id){
+    const c = courses.find(x=>x.id==id);
+
+    const modal = document.createElement("div");
+    modal.className="modal";
+
+    modal.innerHTML=`
+    <div class="modal-box">
+        <h3>${c.title}</h3>
+        <p>Department: ${c.dept}</p>
+        <p>Seats: ${c.seats}</p>
+        <button onclick="this.closest('.modal').remove()">Close</button>
+    </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+/* ✅ UPDATED VALIDATION */
+function addCourse(){
+
+    const title = document.getElementById("title").value.trim();
+    const dept = document.getElementById("dept").value.trim();
+    const seats = +document.getElementById("seats").value;
+
+    const error = document.getElementById("errorMsg");
+
+    // Conditions
+    if(title === "" || dept === "" || isNaN(seats)){
+        error.innerText = "All fields are required!";
+        return;
+    }
+
+    if(seats <= 0){
+        error.innerText = "Seats must be greater than 0!";
+        return;
+    }
+
+    // Clear error
+    error.innerText = "";
+
+    courses.push({
+        id:Date.now(),
+        title,
+        dept,
+        seats
+    });
+
+    save();
+    render();
+
+    // Clear inputs
+    document.getElementById("title").value="";
+    document.getElementById("dept").value="";
+    document.getElementById("seats").value="";
+}
+
+function loadCategories(){
+    const select = document.getElementById("category");
+    const depts = [...new Set(courses.map(c=>c.dept))];
+
+    select.innerHTML='<option value="all">All Departments</option>';
+
+    depts.forEach(d=>{
+        select.innerHTML+=`<option value="${d}">${d}</option>`;
+    });
+}
+
+// Events
+document.getElementById("search").oninput=render;
+document.getElementById("category").onchange=render;
+document.getElementById("sort").onchange=render;
+document.getElementById("availableOnly").onchange=render;
+
+render();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JavaScript Variables & Data Types</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      padding: 50px 20px;
+      text-align: center;
+      border-bottom: 3px solid #e94560;
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      color: #e94560;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      color: #a0a0b0;
+    }
+
+    nav {
+      background: #16213e;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #2a2a4a;
+    }
+
+    nav a {
+      color: #a0c4ff;
+      text-decoration: none;
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid #a0c4ff44;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    nav a:hover {
+      background: #e94560;
+      color: white;
+      border-color: #e94560;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    section {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 35px;
+      margin-bottom: 35px;
+      border: 1px solid #2a2a4a;
+    }
+
+    section h2 {
+      font-size: 1.8rem;
+      color: #e94560;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #2a2a4a;
+    }
+
+    section h3 {
+      font-size: 1.2rem;
+      color: #a0c4ff;
+      margin: 20px 0 10px;
+    }
+
+    section p {
+      color: #c0c0d0;
+      margin-bottom: 12px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-bottom: 15px;
+    }
+
+    ul li {
+      color: #c0c0d0;
+      margin-bottom: 8px;
+    }
+
+    ul li span.highlight {
+      color: #ffd166;
+      font-weight: bold;
+    }
+
+    code {
+      background: #0d0d1a;
+      color: #06d6a0;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+    }
+
+    pre {
+      background: #0d0d1a;
+      border: 1px solid #2a2a4a;
+      border-left: 4px solid #e94560;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+      margin: 15px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    pre .kw  { color: #e94560; }   /* keywords */
+    pre .var { color: #a0c4ff; }   /* variable names */
+    pre .str { color: #ffd166; }   /* strings */
+    pre .num { color: #06d6a0; }   /* numbers */
+    pre .cmt { color: #555577; font-style: italic; } /* comments */
+    pre .bool { color: #ff9f1c; }  /* booleans */
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .card {
+      background: #0d0d1a;
+      border: 1px solid #2a2a4a;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #e94560;
+    }
+
+    .card .icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .card h4 {
+      color: #a0c4ff;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.85rem;
+      color: #888899;
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin: 3px;
+    }
+
+    .badge-green  { background: #06d6a044; color: #06d6a0; border: 1px solid #06d6a0; }
+    .badge-red    { background: #e9456044; color: #e94560; border: 1px solid #e94560; }
+    .badge-yellow { background: #ffd16644; color: #ffd166; border: 1px solid #ffd166; }
+    .badge-blue   { background: #a0c4ff44; color: #a0c4ff; border: 1px solid #a0c4ff; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th {
+      background: #16213e;
+      color: #a0c4ff;
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 2px solid #e94560;
+    }
+
+    td {
+      padding: 10px 15px;
+      border-bottom: 1px solid #2a2a4a;
+      color: #c0c0d0;
+    }
+
+    tr:hover td {
+      background: #16213e;
+    }
+
+    .summary-box {
+      background: linear-gradient(135deg, #16213e, #1a1a2e);
+      border: 2px solid #e94560;
+      border-radius: 12px;
+      padding: 30px;
+      margin-top: 10px;
+    }
+
+    .summary-box h3 {
+      color: #e94560;
+      margin-bottom: 15px;
+    }
+
+    .summary-box ul li {
+      padding: 5px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #555577;
+      font-size: 0.9rem;
+      border-top: 1px solid #2a2a4a;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📦 JavaScript Variables & Data Types</h1>
+  <p>A beginner-friendly guide to storing and understanding data in JavaScript</p>
+</header>
+
+<nav>
+  <a href="#what-is-variable">What is a Variable</a>
+  <a href="#declaration">Declaration</a>
+  <a href="#naming-rules">Naming Rules</a>
+  <a href="#scope">Scope</a>
+  <a href="#reassignment">Reassignment</a>
+  <a href="#data-types">Data Types</a>
+  <a href="#primitive">Primitive</a>
+  <a href="#non-primitive">Non-Primitive</a>
+  <a href="#type-check">Type Checking</a>
+  <a href="#summary">Summary</a>
+</nav>
+
+<main>
+
+  <!-- VARIABLES SECTION -->
+  <section id="what-is-variable">
+    <h2>📦 What is a Variable?</h2>
+    <p>A variable is used to <strong>store data</strong>. Think of it like a container or a box where you keep values so you can use them later in your program.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">🏷️</div>
+        <h4>Has a Name</h4>
+        <p>You give it a label to refer to it</p>
+      </div>
+      <div class="card">
+        <div class="icon">💾</div>
+        <h4>Stores a Value</h4>
+        <p>Holds data like numbers or text</p>
+      </div>
+      <div class="card">
+        <div class="icon">♻️</div>
+        <h4>Reusable</h4>
+        <p>Use the same data multiple times</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECLARATION -->
+  <section id="declaration">
+    <h2>📝 Variable Declaration</h2>
+    <p>JavaScript gives us three ways to declare a variable:</p>
+
+    <h3><code>var</code> — Old way (avoid in modern code)</h3>
+    <pre><span class="kw">var</span> <span class="var">name</span> = <span class="str">"Alice"</span>;
+<span class="cmt">// function-scoped, can be re-declared</span></pre>
+
+    <h3><code>let</code> — Modern, changeable</h3>
+    <pre><span class="kw">let</span> <span class="var">age</span> = <span class="num">25</span>;
+<span class="cmt">// block-scoped, value can be changed</span></pre>
+
+    <h3><code>const</code> — Modern, fixed</h3>
+    <pre><span class="kw">const</span> <span class="var">PI</span> = <span class="num">3.14</span>;
+<span class="cmt">// block-scoped, value cannot be reassigned</span></pre>
+
+    <table>
+      <tr><th>Keyword</th><th>Re-declare</th><th>Reassign</th><th>Scope</th></tr>
+      <tr><td><code>var</code></td><td>✅ Yes</td><td>✅ Yes</td><td>Function</td></tr>
+      <tr><td><code>let</code></td><td>❌ No</td><td>✅ Yes</td><td>Block</td></tr>
+      <tr><td><code>const</code></td><td>❌ No</td><td>❌ No</td><td>Block</td></tr>
+    </table>
+  </section>
+
+  <!-- NAMING RULES -->
+  <section id="naming-rules">
+    <h2>🔤 Rules for Naming Variables</h2>
+    <h3>✅ Valid Rules</h3>
+    <ul>
+      <li>Can contain <span class="highlight">letters, digits, _ and $</span></li>
+      <li>Must <span class="highlight">start with a letter, _ or $</span> (not a digit)</li>
+      <li>Names are <span class="highlight">case-sensitive</span> — <code>age</code> ≠ <code>Age</code></li>
+      <li>Use <span class="highlight">camelCase</span> for readability: <code>myVariableName</code></li>
+    </ul>
+    <h3>❌ Invalid Examples</h3>
+    <pre><span class="kw">let</span> <span class="var">1name</span> = <span class="str">"bad"</span>;    <span class="cmt">// ❌ starts with a number</span>
+<span class="kw">let</span> <span class="var">my-name</span> = <span class="str">"bad"</span>;  <span class="cmt">// ❌ hyphens not allowed</span>
+<span class="kw">let</span> <span class="var">let</span> = <span class="num">5</span>;          <span class="cmt">// ❌ reserved keyword</span></pre>
+    <h3>✅ Valid Examples</h3>
+    <pre><span class="kw">let</span> <span class="var">firstName</span> = <span class="str">"John"</span>;
+<span class="kw">let</span> <span class="var">_score</span> = <span class="num">100</span>;
+<span class="kw">let</span> <span class="var">$price</span> = <span class="num">9.99</span>;</pre>
+  </section>
+
+  <!-- SCOPE -->
+  <section id="scope">
+    <h2>🔭 Scope</h2>
+    <p>Scope defines <strong>where a variable can be accessed</strong> in your code.</p>
+
+    <h3>Global Scope</h3>
+    <pre><span class="kw">let</span> <span class="var">globalVar</span> = <span class="str">"I'm everywhere"</span>;
+<span class="cmt">// accessible anywhere in the file</span></pre>
+
+    <h3>Block Scope (let & const)</h3>
+    <pre><span class="kw">if</span> (<span class="bool">true</span>) {
+  <span class="kw">let</span> <span class="var">blockVar</span> = <span class="str">"only inside here"</span>;
+  console.log(<span class="var">blockVar</span>); <span class="cmt">// ✅ works</span>
+}
+console.log(<span class="var">blockVar</span>); <span class="cmt">// ❌ ReferenceError</span></pre>
+
+    <h3>Function Scope (var)</h3>
+    <pre><span class="kw">function</span> <span class="var">greet</span>() {
+  <span class="kw">var</span> <span class="var">message</span> = <span class="str">"Hello!"</span>;
+  console.log(<span class="var">message</span>); <span class="cmt">// ✅ works</span>
+}
+console.log(<span class="var">message</span>); <span class="cmt">// ❌ not accessible outside</span></pre>
+  </section>
+
+  <!-- REASSIGNMENT -->
+  <section id="reassignment">
+    <h2>🔄 Reassignment</h2>
+    <p>Changing the value stored in a variable after it's been declared.</p>
+    <pre><span class="kw">let</span> <span class="var">score</span> = <span class="num">10</span>;
+console.log(<span class="var">score</span>); <span class="cmt">// 10</span>
+
+<span class="var">score</span> = <span class="num">50</span>;          <span class="cmt">// reassigned ✅</span>
+console.log(<span class="var">score</span>); <span class="cmt">// 50</span>
+
+<span class="kw">const</span> <span class="var">MAX</span> = <span class="num">100</span>;
+<span class="var">MAX</span> = <span class="num">200</span>;            <span class="cmt">// ❌ TypeError: Assignment to constant</span></pre>
+  </section>
+
+  <!-- DATA TYPES -->
+  <section id="data-types">
+    <h2>🗂️ Data Types</h2>
+    <p>A data type tells JavaScript <strong>what kind of value</strong> a variable is holding. JavaScript has two main categories:</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">🔵</div>
+        <h4>Primitive</h4>
+        <p>Basic, single values — stored directly</p>
+      </div>
+      <div class="card">
+        <div class="icon">🟠</div>
+        <h4>Non-Primitive</h4>
+        <p>Complex values — stored by reference</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIMITIVE -->
+  <section id="primitive">
+    <h2>🔵 Primitive Data Types</h2>
+
+    <h3>1. String — text</h3>
+    <pre><span class="kw">let</span> <span class="var">name</span> = <span class="str">"JavaScript"</span>;
+<span class="kw">let</span> <span class="var">greeting</span> = <span class="str">'Hello World'</span>;
+<span class="kw">let</span> <span class="var">template</span> = <span class="str">`Hi, ${name}!`</span>;</pre>
+
+    <h3>2. Number — integers & decimals</h3>
+    <pre><span class="kw">let</span> <span class="var">age</span> = <span class="num">25</span>;
+<span class="kw">let</span> <span class="var">price</span> = <span class="num">9.99</span>;
+<span class="kw">let</span> <span class="var">negative</span> = <span class="num">-10</span>;</pre>
+
+    <h3>3. Boolean — true or false</h3>
+    <pre><span class="kw">let</span> <span class="var">isLoggedIn</span> = <span class="bool">true</span>;
+<span class="kw">let</span> <span class="var">hasError</span> = <span class="bool">false</span>;</pre>
+
+    <h3>4. Undefined — declared but no value</h3>
+    <pre><span class="kw">let</span> <span class="var">x</span>;
+console.log(<span class="var">x</span>); <span class="cmt">// undefined</span></pre>
+
+    <h3>5. Null — intentionally empty</h3>
+    <pre><span class="kw">let</span> <span class="var">user</span> = <span class="bool">null</span>;
+<span class="cmt">// deliberately set to "no value"</span></pre>
+
+    <h3>6. BigInt — very large numbers</h3>
+    <pre><span class="kw">let</span> <span class="var">big</span> = <span class="num">9007199254740991n</span>;</pre>
+
+    <h3>7. Symbol — unique identifier</h3>
+    <pre><span class="kw">let</span> <span class="var">id</span> = Symbol(<span class="str">"id"</span>);</pre>
+
+    <div class="card-grid" style="margin-top:20px">
+      <div class="card"><div class="icon">📝</div><h4>String</h4><p>"text"</p></div>
+      <div class="card"><div class="icon">🔢</div><h4>Number</h4><p>42, 3.14</p></div>
+      <div class="card"><div class="icon">✅</div><h4>Boolean</h4><p>true / false</p></div>
+      <div class="card"><div class="icon">❓</div><h4>Undefined</h4><p>no value yet</p></div>
+      <div class="card"><div class="icon">🚫</div><h4>Null</h4><p>empty on purpose</p></div>
+      <div class="card"><div class="icon">🔭</div><h4>BigInt</h4><p>huge numbers</p></div>
+      <div class="card"><div class="icon">🔑</div><h4>Symbol</h4><p>unique key</p></div>
+    </div>
+  </section>
+
+  <!-- NON-PRIMITIVE -->
+  <section id="non-primitive">
+    <h2>🟠 Non-Primitive Data Types</h2>
+    <p>These store <strong>collections of data</strong> or more complex structures.</p>
+
+    <h3>Object — key-value pairs</h3>
+    <pre><span class="kw">let</span> <span class="var">person</span> = {
+  name: <span class="str">"Alice"</span>,
+  age: <span class="num">30</span>,
+  isStudent: <span class="bool">false</span>
+};
+console.log(<span class="var">person</span>.name); <span class="cmt">// "Alice"</span></pre>
+
+    <h3>Array — ordered list</h3>
+    <pre><span class="kw">let</span> <span class="var">fruits</span> = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"mango"</span>];
+console.log(<span class="var">fruits</span>[<span class="num">0</span>]); <span class="cmt">// "apple"</span></pre>
+
+    <h3>Function — reusable block of code</h3>
+    <pre><span class="kw">function</span> <span class="var">greet</span>(<span class="var">name</span>) {
+  <span class="kw">return</span> <span class="str">`Hello, ${name}!`</span>;
+}
+console.log(<span class="var">greet</span>(<span class="str">"Bob"</span>)); <span class="cmt">// "Hello, Bob!"</span></pre>
+  </section>
+
+  <!-- TYPE CHECKING & CONVERSION -->
+  <section id="type-check">
+    <h2>🔍 Type Checking & Conversion</h2>
+
+    <h3>typeof — check the type</h3>
+    <pre>console.log(<span class="kw">typeof</span> <span class="str">"hello"</span>);   <span class="cmt">// "string"</span>
+console.log(<span class="kw">typeof</span> <span class="num">42</span>);        <span class="cmt">// "number"</span>
+console.log(<span class="kw">typeof</span> <span class="bool">true</span>);      <span class="cmt">// "boolean"</span>
+console.log(<span class="kw">typeof</span> <span class="bool">undefined</span>); <span class="cmt">// "undefined"</span>
+console.log(<span class="kw">typeof</span> <span class="bool">null</span>);      <span class="cmt">// "object" ⚠️ (known JS quirk)</span>
+console.log(<span class="kw">typeof</span> []);        <span class="cmt">// "object"</span>
+console.log(<span class="kw">typeof</span> {});        <span class="cmt">// "object"</span></pre>
+
+    <h3>Type Conversion</h3>
+    <pre><span class="cmt">// String to Number</span>
+<span class="kw">let</span> <span class="var">num</span> = Number(<span class="str">"42"</span>);       <span class="cmt">// 42</span>
+<span class="kw">let</span> <span class="var">parsed</span> = parseInt(<span class="str">"10px"</span>); <span class="cmt">// 10</span>
+
+<span class="cmt">// Number to String</span>
+<span class="kw">let</span> <span class="var">str</span> = String(<span class="num">100</span>);         <span class="cmt">// "100"</span>
+<span class="kw">let</span> <span class="var">str2</span> = (<span class="num">100</span>).toString();   <span class="cmt">// "100"</span>
+
+<span class="cmt">// To Boolean</span>
+<span class="kw">let</span> <span class="var">bool</span> = Boolean(<span class="num">0</span>);         <span class="cmt">// false</span>
+<span class="kw">let</span> <span class="var">bool2</span> = Boolean(<span class="str">"hello"</span>); <span class="cmt">// true</span></pre>
+
+    <h3>Falsy Values in JavaScript</h3>
+    <p>These values are treated as <code>false</code> in conditions:</p>
+    <div style="margin-top:10px">
+      <span class="badge badge-red">0</span>
+      <span class="badge badge-red">""</span>
+      <span class="badge badge-red">null</span>
+      <span class="badge badge-red">undefined</span>
+      <span class="badge badge-red">NaN</span>
+      <span class="badge badge-red">false</span>
+    </div>
+    <p style="margin-top:12px">Everything else is <strong>truthy</strong>:</p>
+    <div>
+      <span class="badge badge-green">"hello"</span>
+      <span class="badge badge-green">42</span>
+      <span class="badge badge-green">[]</span>
+      <span class="badge badge-green">{}</span>
+      <span class="badge badge-green">true</span>
+    </div>
+  </section>
+
+   
+</section>
+
+</main>
+
+<footer>
+  <p>JavaScript Fundamentals — Variables & Data Types</p>
+</footer>
+
+</body>
+</html>

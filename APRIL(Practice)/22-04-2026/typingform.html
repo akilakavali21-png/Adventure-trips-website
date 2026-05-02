@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Test Exam</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background: linear-gradient(120deg,#4facfe,#00f2fe);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    width:750px;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+input{
+    width:48%;
+    padding:10px;
+    margin:5px 1%;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+#paragraph{
+    background:#f3f3f3;
+    padding:15px;
+    border-radius:8px;
+    margin:15px 0;
+    min-height:60px;
+}
+
+textarea{
+    width:100%;
+    height:100px;
+    padding:10px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 15px;
+    margin:10px 5px;
+    border:none;
+    background:#1e90ff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0066cc;
+}
+
+.stats{
+    display:flex;
+    justify-content:space-between;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+.popup{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.popup-content{
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Typing Test Exam</h2>
+
+<input type="text" id="name" placeholder="Enter Name">
+<input type="email" id="email" placeholder="Enter Email">
+
+<div id="paragraph"></div>
+
+<textarea id="inputText" placeholder="Start typing..." disabled></textarea>
+
+<div>
+<button onclick="startTest()">Start</button>
+<button onclick="reloadTest()">Reload</button>
+<button onclick="submitTest()">Submit</button>
+<button onclick="nextParagraph()">Next</button>
+<button onclick="showResults()">View Results</button>
+</div>
+
+<div class="stats">
+<span>Timer: <span id="time">60</span></span>
+<span>WPM: <span id="wpm">0</span></span>
+<span>Errors: <span id="errors">0</span></span>
+<span>Activeness: <span id="accuracy">0%</span></span>
+</div>
+
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+<div class="popup-content">
+<h2>🎉 Congratulations!</h2>
+<p>Exam Completed Successfully</p>
+<button onclick="closePopup()">Close</button>
+</div>
+</div>
+
+<script>
+
+// JSON PARAGRAPHS (Fake DB)
+const paragraphs = [
+{ text: "Typing speed is an important skill in today's digital world. Practice daily to improve accuracy and speed." },
+{ text: "JavaScript is used to create dynamic web pages. It makes websites interactive and user friendly." },
+{ text: "HTML and CSS are the building blocks of web development. They design structure and style of webpages." }
+];
+
+let index = 0;
+let timer = 60;
+let interval;
+let errors = 0;
+
+// LOAD DEFAULT TEXT
+window.onload = () => {
+document.getElementById("paragraph").innerText = paragraphs[index].text;
+};
+
+// START
+function startTest(){
+document.getElementById("inputText").disabled = false;
+document.getElementById("inputText").focus();
+
+interval = setInterval(()=>{
+timer--;
+document.getElementById("time").innerText = timer;
+
+if(timer === 0){
+submitTest();
+}
+},1000);
+}
+
+// RELOAD
+function reloadTest(){
+location.reload();
+}
+
+// NEXT
+function nextParagraph(){
+index = (index + 1) % paragraphs.length;
+document.getElementById("paragraph").innerText = paragraphs[index].text;
+document.getElementById("inputText").value = "";
+errors = 0;
+document.getElementById("errors").innerText = 0;
+}
+
+// TYPING CHECK
+document.getElementById("inputText").addEventListener("input", function(){
+
+let input = this.value;
+let original = paragraphs[index].text;
+
+errors = 0;
+
+for(let i=0;i<input.length;i++){
+if(input[i] !== original[i]){
+errors++;
+}
+}
+
+document.getElementById("errors").innerText = errors;
+
+// WPM
+let words = input.trim().split(" ").length;
+let wpm = Math.round((words / (60 - timer)) * 60);
+if(!isFinite(wpm)) wpm = 0;
+document.getElementById("wpm").innerText = wpm;
+
+// ACCURACY
+let accuracy = ((input.length - errors) / input.length) * 100;
+if(isNaN(accuracy)) accuracy = 0;
+document.getElementById("accuracy").innerText = accuracy.toFixed(0) + "%";
+
+});
+
+// SUBMIT + SAVE (FAKE SERVER)
+function submitTest(){
+clearInterval(interval);
+
+// RESULT OBJECT
+let result = {
+name: document.getElementById("name").value,
+email: document.getElementById("email").value,
+wpm: document.getElementById("wpm").innerText,
+errors: document.getElementById("errors").innerText,
+accuracy: document.getElementById("accuracy").innerText,
+time: new Date().toLocaleString()
+};
+
+// OLD DATA
+let database = JSON.parse(localStorage.getItem("typingDB")) || [];
+
+// SAVE LIKE SERVER
+database.push(result);
+localStorage.setItem("typingDB", JSON.stringify(database));
+
+// SHOW POPUP
+document.getElementById("popup").style.display = "flex";
+}
+
+// VIEW RESULTS
+function showResults(){
+let data = JSON.parse(localStorage.getItem("typingDB")) || [];
+console.log(data);
+alert(JSON.stringify(data, null, 2));
+}
+
+// CLOSE POPUP
+function closePopup(){
+document.getElementById("popup").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>

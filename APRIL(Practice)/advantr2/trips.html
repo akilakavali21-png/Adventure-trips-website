@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Trips</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h2>Adventure</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="trips.html" class="active">Trips</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<section class="trip-container">
+
+<div class="trip">
+  <h3>Himalayan Trek</h3>
+  <p class="price">₹15,000</p>
+  <p class="discount">20% OFF</p>
+  <button onclick="openForm('Himalayan Trek',15000)">Book Now</button>
+</div>
+
+<div class="trip">
+  <h3>Goa Surfing</h3>
+  <p class="price">₹10,000</p>
+  <p class="discount">15% OFF</p>
+  <button onclick="openForm('Goa Surfing',10000)">Book Now</button>
+</div>
+
+<div class="trip">
+  <h3>Kerala Camping</h3>
+  <p class="price">₹8,000</p>
+  <p class="discount">10% OFF</p>
+  <button onclick="openForm('Kerala Camping',8000)">Book Now</button>
+</div>
+
+</section>
+
+<!-- BOOKING MODAL -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span onclick="closeForm()" class="close-btn">×</span>
+
+    <h3 id="tripName"></h3>
+
+    <form onsubmit="goPayment(event)">
+      <input type="text" placeholder="Name" required>
+      <input type="email" placeholder="Email" required>
+      <input type="date" required>
+      <button type="submit">Proceed to Payment</button>
+    </form>
+
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" class="modal">
+  <div class="modal-content">
+    <h3>Payment</h3>
+    <p id="amount"></p>
+
+    <input placeholder="Card Number" required>
+    <input placeholder="Expiry" required>
+    <input placeholder="CVV" required>
+
+    <button onclick="confirmBooking()">Pay Now</button>
+  </div>
+</div>
+
+<!-- CONFIRMATION -->
+<div id="successBox" class="successBox">
+  <h2>🎉 Booking Successful!</h2>
+  <p id="finalTrip"></p>
+  <button onclick="closeSuccess()">Close</button>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>

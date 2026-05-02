@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced To-Do App</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+/* LOGIN */
+#loginBox{
+    width:300px;
+    margin:100px auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.container{
+    display:none;
+    width:95%;
+    max-width:1100px;
+    margin:20px auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+}
+
+h1{
+    text-align:center;
+    background:#5b86e5;
+    color:#fff;
+    padding:10px;
+}
+
+/* CONTROLS */
+.controls{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+    gap:10px;
+}
+
+input,select,button{
+    padding:8px;
+    border-radius:5px;
+}
+
+button{
+    background:#5b86e5;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+td,th{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+.done{ background:#d4edda; }
+.pending{ background:#f8d7da; }
+
+.progress-box{
+    background:#eee;
+}
+
+.progress-bar{
+    height:8px;
+    background:#0072ff;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Enter username"><br><br>
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN APP -->
+<div class="container" id="app">
+
+<h1>📊 Advanced To-Do App</h1>
+
+<div class="controls">
+    <input type="date" id="date" onchange="autoLoad()">
+    <input type="text" id="task" placeholder="Task">
+    <input type="number" id="budget" placeholder="Budget">
+    <input type="number" id="progress" placeholder="Progress">
+    <input type="text" id="notes" placeholder="Notes">
+
+    <input type="text" id="search" placeholder="Search" onkeyup="render()">
+
+    <select id="filter" onchange="render()">
+        <option value="all">All</option>
+        <option value="done">Done</option>
+        <option value="pending">Pending</option>
+    </select>
+
+    <button onclick="addTask()">Add</button>
+    <button onclick="exportCSV()">Export</button>
+</div>
+
+<h3 id="totalBudget">Total Budget: ₹0</h3>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Budget</th>
+<th>Progress</th>
+<th>Status</th>
+<th>Notes</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let tasks = [];
+let currentUser = "";
+
+/* LOGIN */
+function login(){
+    let user = document.getElementById("username").value;
+
+    if(user===""){
+        alert("Enter username");
+        return;
+    }
+
+    currentUser = user;
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("app").style.display="block";
+}
+
+/* AUTO LOAD */
+function autoLoad(){
+    let date = document.getElementById("date").value;
+    if(!date) return;
+
+    let key = currentUser + "_" + date;
+
+    let data = localStorage.getItem(key);
+    tasks = data ? JSON.parse(data) : [];
+
+    render();
+}
+
+/* SAVE */
+function saveData(){
+    let date = document.getElementById("date").value;
+    if(!date) return;
+
+    let key = currentUser + "_" + date;
+    localStorage.setItem(key, JSON.stringify(tasks));
+}
+
+/* ADD */
+function addTask(){
+    let task = document.getElementById("task").value;
+    let budget = document.getElementById("budget").value;
+    let progress = document.getElementById("progress").value;
+    let notes = document.getElementById("notes").value;
+
+    if(task===""){
+        alert("Enter task");
+        return;
+    }
+
+    tasks.push({
+        name:task,
+        budget:+budget || 0,
+        progress:+progress || 0,
+        notes:notes,
+        done:false
+    });
+
+    clearInputs();
+    saveData();
+    render();
+}
+
+/* CLEAR */
+function clearInputs(){
+    document.getElementById("task").value="";
+    document.getElementById("budget").value="";
+    document.getElementById("progress").value="";
+    document.getElementById("notes").value="";
+}
+
+/* RENDER */
+function render(){
+    let body = document.getElementById("tableBody");
+    body.innerHTML="";
+
+    let search = document.getElementById("search").value.toLowerCase();
+    let filter = document.getElementById("filter").value;
+
+    let total = 0;
+
+    tasks.forEach((t,i)=>{
+
+        if(t.name.toLowerCase().includes(search) === false) return;
+
+        if(filter==="done" && !t.done) return;
+        if(filter==="pending" && t.done) return;
+
+        total += t.budget;
+
+        let row = document.createElement("tr");
+        row.className = t.done ? "done":"pending";
+
+        row.innerHTML = `
+        <td>${i+1}</td>
+        <td>${t.name}</td>
+        <td>₹${t.budget}</td>
+        <td>
+            ${t.progress}%
+            <div class="progress-box">
+                <div class="progress-bar" style="width:${t.progress}%"></div>
+            </div>
+        </td>
+        <td>
+            <input type="checkbox" ${t.done?"checked":""} onchange="toggle(${i})">
+        </td>
+        <td>${t.notes}</td>
+        <td>
+            <button onclick="editTask(${i})">✏️</button>
+            <button onclick="deleteTask(${i})">🗑️</button>
+        </td>
+        `;
+
+        body.appendChild(row);
+    });
+
+    document.getElementById("totalBudget").innerText = "Total Budget: ₹" + total;
+}
+
+/* TOGGLE */
+function toggle(i){
+    tasks[i].done = !tasks[i].done;
+    if(tasks[i].done) tasks[i].progress = 100;
+
+    saveData();
+    render();
+}
+
+/* DELETE */
+function deleteTask(i){
+    if(confirm("Delete task?")){
+        tasks.splice(i,1);
+        saveData();
+        render();
+    }
+}
+
+/* EDIT */
+function editTask(i){
+    let t = tasks[i];
+
+    let name = prompt("Task", t.name);
+    let budget = prompt("Budget", t.budget);
+    let progress = prompt("Progress", t.progress);
+    let notes = prompt("Notes", t.notes);
+
+    if(name!==null){
+        t.name=name;
+        t.budget=+budget||0;
+        t.progress=+progress||0;
+        t.notes=notes;
+    }
+
+    saveData();
+    render();
+}
+
+/* EXPORT CSV */
+function exportCSV(){
+    let csv = "Task,Budget,Progress,Status,Notes\n";
+
+    tasks.forEach(t=>{
+        csv += `${t.name},${t.budget},${t.progress},${t.done},${t.notes}\n`;
+    });
+
+    let blob = new Blob([csv], {type:"text/csv"});
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tasks.csv";
+    a.click();
+}
+
+</script>
+
+</body>
+</html>
